@@ -21,75 +21,63 @@ rendimento = valorFinal - capital
 print (f"O rendimento do investimento foi de: {rendimento:.2f} R$")
 print (f"O valor final do investimento foi de: {capital+rendimento:.2f} R$")
 '''
-import requests
-from datetime import datetime, timedelta
+
+from datetime import datetime
 from calendar import monthrange
 
 capital = 0
+cdi = 13.65  # CDI anual hipotético
 percent = 0
-meses = 0
+diasUteis = 0
+
+# Identificar data atual
+dataInicial = datetime.now()
 
 # Entrada de dados
-capital = float(input("Digite o valor que será investido: "))
+capital = float(input("Digite o valor que será investido: R$ "))
+
 percent = float(input("Digite a porcentagem do CDI (exemplo 120%): "))
 percent = percent / 100
 
-dataInicial = input("Digite a data inicial (DD/MM/AAAA): ")
 meses = int(input("Digite a quantidade de meses do investimento: "))
 
-# Converter a data informada
-dataInicial = datetime.strptime(dataInicial, "%d/%m/%Y").date()
+# Calcular dias úteis estimados
+diasUteis = meses * 21
 
-# Calcular a data final, considerando meses de calendário
+# Calcular taxa diária
+taxaDiaria = (1 + cdi / 100) ** (1 / 252) - 1
+
+# Calcular montante final
+valorFinal = capital * (1 + (taxaDiaria * percent)) ** diasUteis
+
+# Calcular rendimento
+rendimento = valorFinal - capital
+
+# Calcular data final
 novoMes = dataInicial.month - 1 + meses
 anoFinal = dataInicial.year + novoMes // 12
 mesFinal = novoMes % 12 + 1
+
 diaFinal = min(dataInicial.day, monthrange(anoFinal, mesFinal)[1])
 
-dataFinal = datetime(anoFinal, mesFinal, diaFinal).date()
+dataFinal = dataInicial.replace(
+    year=anoFinal,
+    month=mesFinal,
+    day=diaFinal
+)
 
-# Verificar se o período já aconteceu
-if dataFinal > datetime.today().date():
-    print("Erro: o período precisa estar no passado.")
+# Apresentar resultados
+print("\n========== RESULTADO DO INVESTIMENTO ==========")
 
-else:
-    # Consultar CDI no Banco Central
-    url = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.12/dados"
+print(f"Data inicial: {dataInicial.strftime('%d/%m/%Y')}")
+print(f"Data final: {dataFinal.strftime('%d/%m/%Y')}")
 
-    parametros = {
-        "formato": "json",
-        "dataInicial": dataInicial.strftime("%d/%m/%Y"),
-        "dataFinal": (dataFinal - timedelta(days=1)).strftime("%d/%m/%Y")
-    }
+print(f"\nCapital investido: R$ {capital:.2f}")
+print(f"CDI considerado: {cdi:.2f}% ao ano")
+print(f"Percentual contratado: {percent * 100:.0f}%")
+print(f"Período: {meses} meses")
 
-    try:
-        resposta = requests.get(url, params=parametros, timeout=20)
-        resposta.raise_for_status()
+print("-----------------------------------------------")
 
-        dadosCDI = resposta.json()
-
-        if not dadosCDI:
-            print("Não foram encontrados dados para esse período.")
-
-        else:
-            # Calcular rendimento usando cada taxa diária
-            valorFinal = capital
-
-            for registro in dadosCDI:
-                taxaDiaria = float(registro["valor"]) / 100
-
-                valorFinal *= (1 + taxaDiaria * percent)
-
-            rendimento = valorFinal - capital
-
-            print("\n========== RESULTADO ==========")
-            print(f"Capital investido: R$ {capital:.2f}")
-            print(f"Dias úteis encontrados: {len(dadosCDI)}")
-            print(f"Rendimento bruto: R$ {rendimento:.2f}")
-            print(f"Valor final: R$ {valorFinal:.2f}")
-
-    except requests.exceptions.RequestException as erro:
-        print(f"Erro ao consultar o Banco Central: {erro}")
-
-    except ValueError as erro:
-        print(f"Erro nos dados informados: {erro}")
+print(f"Rendimento bruto: R$ {rendimento:.2f}")
+print(f"Valor final: R$ {valorFinal:.2f}")
