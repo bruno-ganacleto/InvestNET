@@ -3,30 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>InvestPro — Simulador de Rendimentos</title>
-    <link rel="stylesheet" href="./style.css">
+    <title>InvestNET — Simule • Planeje • Invista</title>
+    <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
-    <!-- Biblioteca de Gráficos Profissionais -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
-    <!-- FORMAS GEOMÉTRICAS DECORATIVAS NO FUNDO (Igual à referência) -->
     <div class="bg-shape shape-1"></div>
     <div class="bg-shape shape-2"></div>
 
-    <!-- BARRA SUPERIOR MINIMALISTA -->
     <header class="navbar fade-in">
         <div class="brand">
-            <span class="brand-square"></span>
-            <span class="brand-dot"></span>
-            <span class="brand-name">Invest<strong>Pro</strong></span>
+            <img src="logo.png" alt="InvestNET - Simule, Planeje, Invista" class="brand-logo">
         </div>
 
         <nav class="nav-links">
             <a href="#hero-simulador">Simulador</a>
-            <a href="#tabela-secao">Tabela Detalhada</a>
+            <a href="#tabela-secao">Tabela Comparativa</a>
+            <a href="#academia-secao" class="nav-highlight"><i class='bx bx-book-open'></i> Guia de Investimentos</a>
         </nav>
 
         <div class="nav-actions">
@@ -36,16 +32,15 @@
                 <option value="EUR">🇪🇺 EUR (€)</option>
             </select>
 
-            <button id="btn-abrir-config" class="pill-btn">
+            <button type="button" id="btn-abrir-config" class="pill-btn">
                 <i class='bx bx-palette'></i> Temas & Cores
             </button>
         </div>
     </header>
 
     <main class="container">
-        <!-- SEÇÃO PRINCIPAL NO ESTILO DA REFERÊNCIA (Texto Editorial à Esquerda + Gráfico Rico à Direita) -->
+        <!-- SEÇÃO 1: SIMULADOR + GRÁFICO -->
         <section id="hero-simulador" class="editorial-grid slide-up">
-            <!-- COLUNA ESQUERDA: Título Forte + Explicação + Inputs Compactos -->
             <div class="editorial-info">
                 <span class="eyebrow">ANÁLISE DE RENDIMENTO REAL</span>
                 <h1>Projeção de Patrimônio e Rentabilidade</h1>
@@ -53,10 +48,9 @@
                     O gráfico ao lado demonstra como os juros compostos potencializam seus aportes ao longo do tempo, comparando <strong>CDB, 100% CDI, Tesouro e Poupança</strong> com taxas reais.
                 </p>
 
-                <!-- FORMULÁRIO INTEGRADO AO PYTHON -->
                 <form action="/simular" method="POST" class="glass-form">
                     <input type="hidden" name="moeda" id="moeda-hidden" value="BRL">
-
+                    
                     <div class="form-row">
                         <div class="field">
                             <label>Aporte Inicial</label>
@@ -84,20 +78,18 @@
                     </button>
                 </form>
 
-                <!-- RESUMO RÁPIDO -->
                 <div class="quick-stats">
                     <div class="stat">
                         <small>Melhor Retorno (CDB)</small>
-                        <strong>{{ resultado_cdb | default('R$ 19.620,40') }}</strong>
+                        <strong id="stat-total">R$ 19.620,40</strong>
                     </div>
                     <div class="stat">
                         <small>Lucro Líquido</small>
-                        <strong class="accent-text">{{ lucro_cdb | default('+ R$ 2.620,40') }}</strong>
+                        <strong id="stat-lucro" class="accent-text">+ R$ 2.620,40</strong>
                     </div>
                 </div>
             </div>
 
-            <!-- COLUNA DIREITA: GRÁFICO COMBINADO (BARRAS + LINHA) -->
             <div class="chart-stage">
                 <div class="chart-wrapper">
                     <canvas id="graficoInvestimentos"></canvas>
@@ -109,11 +101,11 @@
             </div>
         </section>
 
-        <!-- TABELA COMPARATIVA LIMPA -->
+        <!-- SEÇÃO 2: TABELA COMPARATIVA -->
         <section id="tabela-secao" class="table-section slide-up">
             <div class="section-header">
                 <h2>Detalhamento por Modalidade</h2>
-                <p>Valores projetados considerando taxas reais de mercado (CDI 11,15% a.a. | Poupança 6,17% a.a.)</p>
+                <p>Valores projetados considerando taxas reais de mercado</p>
             </div>
 
             <div class="table-box">
@@ -127,49 +119,190 @@
                             <th>Montante Final</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        {% if tabela_resultados %}
-                            {% for item in tabela_resultados %}
-                            <tr>
-                                <td><strong>{{ item.nome }}</strong></td>
-                                <td>{{ item.taxa }}</td>
-                                <td>{{ item.investido }}</td>
-                                <td class="accent-text">{{ item.lucro }}</td>
-                                <td><strong>{{ item.total }}</strong></td>
-                            </tr>
-                            {% endfor %}
-                        {% else %}
-                            <tr>
-                                <td><strong>CDB ({{ percentual_cdb | default('115') }}% CDI)</strong></td>
-                                <td>12,82% a.a.</td>
-                                <td>R$ 17.000,00</td>
-                                <td class="accent-text">+ R$ 2.620,40</td>
-                                <td><strong>R$ 19.620,40</strong></td>
-                            </tr>
-                            <tr>
-                                <td><strong>100% CDI</strong></td>
-                                <td>11,15% a.a.</td>
-                                <td>R$ 17.000,00</td>
-                                <td class="accent-text">+ R$ 2.280,15</td>
-                                <td><strong>R$ 19.280,15</strong></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Tesouro Selic</strong></td>
-                                <td>11,25% a.a.</td>
-                                <td>R$ 17.000,00</td>
-                                <td class="accent-text">+ R$ 2.305,90</td>
-                                <td><strong>R$ 19.305,90</strong></td>
-                            </tr>
-                            <tr>
-                                <td><strong>Poupança</strong></td>
-                                <td>6,17% a.a.</td>
-                                <td>R$ 17.000,00</td>
-                                <td>+ R$ 1.120,40</td>
-                                <td><strong>R$ 18.120,40</strong></td>
-                            </tr>
-                        {% endif %}
+                    <tbody id="tabela-corpo">
+                        <tr>
+                            <td><strong>CDB (115% CDI)</strong></td>
+                            <td>12,82% a.a.</td>
+                            <td>R$ 17.000,00</td>
+                            <td class="accent-text">+ R$ 2.620,40</td>
+                            <td><strong>R$ 19.620,40</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>100% CDI</strong></td>
+                            <td>11,15% a.a.</td>
+                            <td>R$ 17.000,00</td>
+                            <td class="accent-text">+ R$ 2.280,15</td>
+                            <td><strong>R$ 19.280,15</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Tesouro Selic</strong></td>
+                            <td>11,25% a.a.</td>
+                            <td>R$ 17.000,00</td>
+                            <td class="accent-text">+ R$ 2.305,90</td>
+                            <td><strong>R$ 19.305,90</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Poupança</strong></td>
+                            <td>6,17% a.a.</td>
+                            <td>R$ 17.000,00</td>
+                            <td>+ R$ 1.120,40</td>
+                            <td><strong>R$ 18.120,40</strong></td>
+                        </tr>
                     </tbody>
                 </table>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 3: GUIA COMPLETO DE INVESTIMENTOS -->
+        <section id="academia-secao" class="academy-section slide-up">
+            <div class="academy-hero">
+                <span class="eyebrow">ACADEMIA INVESTNET</span>
+                <h2>Entenda Tudo Sobre Investimentos</h2>
+                <p>Um guia direto, sem economês, explicando cada conceito, tipo de aplicação, risco e imposto para você investir com segurança.</p>
+
+                <div class="academy-tabs">
+                    <button type="button" class="tab-btn active" data-tab="fundamentos"><i class='bx bx-bulb'></i> 1. Base & Conceitos</button>
+                    <button type="button" class="tab-btn" data-tab="renda-fixa"><i class='bx bx-shield-quarter'></i> 2. Renda Fixa</button>
+                    <button type="button" class="tab-btn" data-tab="renda-variavel"><i class='bx bx-line-chart'></i> 3. Renda Variável</button>
+                    <button type="button" class="tab-btn" data-tab="impostos"><i class='bx bx-receipt'></i> 4. Impostos & Regras</button>
+                </div>
+            </div>
+
+            <!-- ABA 1: FUNDAMENTOS -->
+            <div class="tab-content active" id="tab-fundamentos">
+                <div class="edu-grid">
+                    <article class="edu-card">
+                        <div class="edu-icon"><i class='bx bx-infinite'></i></div>
+                        <h3>Juros Compostos (Juros sobre Juros)</h3>
+                        <p>É o motor de qualquer enriquecimento no longo prazo. Diferente dos juros simples (que rendem apenas sobre o valor inicial), nos juros compostos o lucro de cada mês se soma ao seu saldo e passa a gerar novos lucros no mês seguinte, criando uma curva exponencial.</p>
+                        <div class="edu-tag">Fórmula: M = C × (1 + i)ᵗ</div>
+                    </article>
+
+                    <article class="edu-card">
+                        <div class="edu-icon"><i class='bx bx-landmark'></i></div>
+                        <h3>Taxa Selic e CDI</h3>
+                        <p><strong>Selic</strong> é a taxa básica de juros da economia brasileira definida pelo Banco Central. Já o <strong>CDI</strong> (Certificado de Depósito Interbancário) é a taxa usada nos empréstimos entre bancos e caminha praticamente colado à Selic (cerca de 0,10% abaixo). É a principal referência da Renda Fixa.</p>
+                        <div class="edu-tag">Referência do mercado</div>
+                    </article>
+
+                    <article class="edu-card">
+                        <div class="edu-icon"><i class='bx bx-trending-down'></i></div>
+                        <h3>Inflação (IPCA) e Ganho Real</h3>
+                        <p>A inflação mede o aumento médio dos preços no país. Se um investimento rendeu <strong>10%</strong> no ano, mas a inflação (IPCA) foi de <strong>4,5%</strong>, o seu <strong>ganho real</strong> (poder de compra verdadeiro) foi de aproximadamente 5,26%. Nunca olhe apenas o rendimento bruto.</p>
+                        <div class="edu-tag">Proteção do poder de compra</div>
+                    </article>
+
+                    <article class="edu-card">
+                        <div class="edu-icon"><i class='bx bx-transfer-alt'></i></div>
+                        <h3>O Tripé: Liquidez, Risco e Rentabilidade</h3>
+                        <p><strong>Liquidez</strong> é a velocidade com que você transforma o investimento em dinheiro na conta (ex: Liquidez Diária = saca quando quiser). Nenhum investimento possui simultaneamente liquidez imediata, risco zero e rentabilidade altíssima — você sempre equilibra dois desses pilares.</p>
+                        <div class="edu-tag">Regra de ouro</div>
+                    </article>
+                </div>
+            </div>
+
+            <!-- ABA 2: RENDA FIXA -->
+            <div class="tab-content" id="tab-renda-fixa">
+                <div class="edu-grid">
+                    <article class="edu-card">
+                        <div class="edu-icon"><i class='bx bx-coin'></i></div>
+                        <h3>Poupança (Por que perde?)</h3>
+                        <p>É a aplicação mais tradicional, isenta de IR, mas possui a menor rentabilidade. Quando a Selic está acima de 8,5% ao ano, a poupança rende apenas <strong>0,5% ao mês + TR</strong> (cerca de 6,17% ao ano) e só paga juros no "aniversário" mensal do depósito — se sacar antes, perde o rendimento do mês.</p>
+                        <div class="edu-tag">Rendimento mensal • Isento de IR</div>
+                    </article>
+
+                    <article class="edu-card">
+                        <div class="edu-icon"><i class='bx bxs-bank'></i></div>
+                        <h3>CDB (Certificado de Depósito Bancário)</h3>
+                        <p>Você empresta dinheiro para um banco e recebe juros por isso. Um CDB que paga <strong>100% do CDI</strong> já rende muito mais que a poupança com liquidez diária. Bancos menores costumam oferecer <strong>110% a 120% do CDI</strong> para atrair investidores. Conta com proteção do <strong>FGC</strong> até R$ 250 mil.</p>
+                        <div class="edu-tag">Protegido pelo FGC</div>
+                    </article>
+
+                    <article class="edu-card">
+                        <div class="edu-icon"><i class='bx bx-check-shield'></i></div>
+                        <h3>Tesouro Direto (Selic, IPCA+ e Prefixado)</h3>
+                        <p>Títulos públicos emitidos pelo Governo Federal — considerados o investimento mais seguro do país. O <strong>Tesouro Selic</strong> é ideal para reserva de emergência; o <strong>Tesouro IPCA+</strong> garante lucro acima da inflação para aposentadoria; e o <strong>Prefixado</strong> trava uma taxa fixa até o vencimento.</p>
+                        <div class="edu-tag">Risco soberano (mais seguro)</div>
+                    </article>
+
+                    <article class="edu-card">
+                        <div class="edu-icon"><i class='bx bx-building-house'></i></div>
+                        <h3>LCI e LCA (Isentos de Imposto)</h3>
+                        <p>Letras de Crédito Imobiliário (LCI) e do Agronegócio (LCA). São títulos emitidos por bancos para financiar esses dois setores. A grande vantagem é a <strong>isenção total de Imposto de Renda</strong> para pessoas físicas: uma LCI de 92% do CDI costuma render líquido mais que um CDB de 110% do CDI.</p>
+                        <div class="edu-tag">0% de Imposto de Renda</div>
+                    </article>
+                </div>
+            </div>
+
+            <!-- ABA 3: RENDA VARIÁVEL -->
+            <div class="tab-content" id="tab-renda-variavel">
+                <div class="edu-grid">
+                    <article class="edu-card">
+                        <div class="edu-icon"><i class='bx bx-bar-chart-square'></i></div>
+                        <h3>Ações na Bolsa (B3)</h3>
+                        <p>Ao comprar uma ação, você se torna sócio de uma empresa real (como bancos, elétricas ou varejistas). Você ganha de duas formas: com a <strong>valorização</strong> do preço da ação ao longo dos anos e com os <strong>dividendos</strong> (parte do lucro distribuído aos acionistas).</p>
+                        <div class="edu-tag">Foco no longo prazo</div>
+                    </article>
+
+                    <article class="edu-card">
+                        <div class="edu-icon"><i class='bx bx-buildings'></i></div>
+                        <h3>Fundos Imobiliários (FIIs)</h3>
+                        <p>Permitem investir em grandes galpões logísticos, shoppings e lajes corporativas com pouco dinheiro. A principal atratividade dos FIIs é o pagamento de <strong>aluguéis mensais</strong> direto na sua conta da corretora, geralmente isentos de Imposto de Renda para pessoa física.</p>
+                        <div class="edu-tag">Renda passiva mensal</div>
+                    </article>
+
+                    <article class="edu-card">
+                        <div class="edu-icon"><i class='bx bx-globe'></i></div>
+                        <h3>ETFs (Fundos de Índice)</h3>
+                        <p>São "cestas" de ativos negociadas na bolsa como se fossem uma única ação. Com um único ETF (como o BOVA11 no Brasil ou IVVB11 ligado ao S&P 500 dos EUA), você investe automaticamente nas maiores empresas do mercado de uma só vez, reduzindo riscos.</p>
+                        <div class="edu-tag">Diversificação instantânea</div>
+                    </article>
+
+                    <article class="edu-card">
+                        <div class="edu-icon"><i class='bx bx-first-aid'></i></div>
+                        <h3>Reserva de Emergência (Primeiro Passo)</h3>
+                        <p>Antes de partir para a Renda Variável, acumule o equivalente a <strong>6 a 12 meses do seu custo de vida</strong> em um investimento seguro e com resgate imediato (Tesouro Selic ou CDB 100% CDI com liquidez diária). Ela evita que você venda ações no prejuízo em imprevistos.</p>
+                        <div class="edu-tag">Passo obrigatório #1</div>
+                    </article>
+                </div>
+            </div>
+
+            <!-- ABA 4: IMPOSTOS & REGRAS -->
+            <div class="tab-content" id="tab-impostos">
+                <div class="edu-grid">
+                    <article class="edu-card">
+                        <div class="edu-icon"><i class='bx bx-time-five'></i></div>
+                        <h3>Tabela Regressiva do Imposto de Renda</h3>
+                        <p>Na Renda Fixa tributada (CDB, Tesouro, Fundos), o imposto incide <strong>apenas sobre o lucro</strong> (nunca sobre o valor aplicado) e cai conforme o tempo que o dinheiro fica investido:</p>
+                        <ul class="edu-list">
+                            <li>Até 180 dias: <strong>22,5%</strong> sobre o lucro</li>
+                            <li>De 181 a 360 dias: <strong>20,0%</strong> sobre o lucro</li>
+                            <li>De 361 a 720 dias: <strong>17,5%</strong> sobre o lucro</li>
+                            <li>Acima de 720 dias (2 anos): <strong>15,0%</strong> (alíquota mínima)</li>
+                        </ul>
+                    </article>
+
+                    <article class="edu-card">
+                        <div class="edu-icon"><i class='bx bx-calendar-x'></i></div>
+                        <h3>IOF (Imposto sobre Operações Financeiras)</h3>
+                        <p>Cuidado ao resgatar antes de 30 dias! Nos primeiros 29 dias de aplicação em CDB ou Tesouro, existe cobrança de IOF regressivo sobre o lucro (começa em 96% no 1º dia e cai até chegar a <strong>0% no 30º dia</strong>). Após 1 mês completo, você fica totalmente livre do IOF.</p>
+                        <div class="edu-tag">Zera após 30 dias</div>
+                    </article>
+
+                    <article class="edu-card">
+                        <div class="edu-icon"><i class='bx bx-lock-alt'></i></div>
+                        <h3>O que é o FGC (Fundo Garantidor de Créditos)?</h3>
+                        <p>É uma entidade privada que protege seu dinheiro caso o banco onde você comprou um CDB, LCI ou LCA venha a quebrar. O FGC devolve até <strong>R$ 250.000,00 por CPF e por instituição financeira</strong> (com teto global de R$ 1 milhão a cada 4 anos).</p>
+                        <div class="edu-tag">Segurança bancária</div>
+                    </article>
+
+                    <article class="edu-card">
+                        <div class="edu-icon"><i class='bx bx-calculator'></i></div>
+                        <h3>Como Comparar CDB vs LCI/LCA na Prática</h3>
+                        <p>Para saber se uma LCI isenta vale mais que um CDB com imposto, basta dividir a taxa da LCI por <strong>0,85</strong> (no prazo acima de 2 anos). Exemplo: uma LCI de <strong>95% do CDI</strong> equivale a um CDB de <strong>111,7% do CDI</strong> (95 ÷ 0,85 = 111,76%).</p>
+                        <div class="edu-tag">Dica avançada</div>
+                    </article>
+                </div>
             </div>
         </section>
     </main>
@@ -178,15 +311,15 @@
     <aside id="drawer-config" class="config-drawer">
         <div class="drawer-top">
             <h3>Aparência & Cores</h3>
-            <button id="btn-fechar-config">&times;</button>
+            <button type="button" id="btn-fechar-config">&times;</button>
         </div>
 
         <p class="drawer-label">Temas Prontos</p>
         <div class="theme-list">
-            <button class="theme-option" data-theme-set="escuro">🌑 Escuro (Preto & Cinza)</button>
-            <button class="theme-option" data-theme-set="roxo">🟣 Roxo & Preto (Editorial)</button>
-            <button class="theme-option" data-theme-set="terroso">🟠 Laranja & Marrom</button>
-            <button class="theme-option" data-theme-set="claro">☀️ Modo Claro</button>
+            <button type="button" class="theme-option" data-theme-set="escuro">🌑 Escuro (Preto & Cinza)</button>
+            <button type="button" class="theme-option" data-theme-set="roxo">🟣 Roxo & Preto (Editorial)</button>
+            <button type="button" class="theme-option" data-theme-set="terroso">🟠 Laranja & Marrom</button>
+            <button type="button" class="theme-option" data-theme-set="claro">☀️ Modo Claro</button>
         </div>
 
         <hr>
@@ -217,12 +350,19 @@
         document.getElementById('btn-abrir-config').onclick = () => drawer.classList.add('open');
         document.getElementById('btn-fechar-config').onclick = () => drawer.classList.remove('open');
 
-        // Sincroniza moeda com o formulário Python
         document.getElementById('moeda-select').onchange = (e) => {
             document.getElementById('moeda-hidden').value = e.target.value;
         };
 
-        // Configuração do Gráfico Combinado (Barras + Linha igual à imagem)
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+            });
+        });
+
         const ctx = document.getElementById('graficoInvestimentos').getContext('2d');
         const chart = new Chart(ctx, {
             type: 'bar',
@@ -232,13 +372,7 @@
                     {
                         type: 'line',
                         label: 'Rentabilidade (%)',
-                        data: (() => {
-                            try {
-                                return JSON.parse('{{ dados_linha | default([89, 78, 75, 42, 0]) | tojson | safe }}');
-                            } catch (error) {
-                                return [89, 78, 75, 42, 0];
-                            }
-                        })(),
+                        data: [89, 78, 75, 42, 0],
                         borderColor: '#ff1e7a',
                         backgroundColor: '#ff1e7a',
                         borderWidth: 2.5,
@@ -250,13 +384,7 @@
                     {
                         type: 'bar',
                         label: 'Montante Acumulado',
-                        data: (() => {
-                            try {
-                                return JSON.parse('{{ dados_barras | default([19620, 19305, 19280, 18120, 17000]) | tojson | safe }}');
-                            } catch (error) {
-                                return [19620, 19305, 19280, 18120, 17000];
-                            }
-                        })(),
+                        data: [19620, 19305, 19280, 18120, 17000],
                         backgroundColor: 'rgba(168, 127, 243, 0.75)',
                         borderColor: '#ffffff',
                         borderWidth: 1.5,
@@ -300,7 +428,6 @@
             }
         });
 
-        // Função para atualizar cores do gráfico junto com o tema
         function atualizarCoresGrafico(barColor, accentColor, textColor) {
             chart.data.datasets[1].backgroundColor = barColor;
             chart.data.datasets[0].borderColor = accentColor;
@@ -311,7 +438,6 @@
             chart.update();
         }
 
-        // Troca de Temas
         const paletas = {
             escuro:  { bar: 'rgba(161, 161, 170, 0.7)', accent: '#10b981', text: '#ffffff' },
             roxo:    { bar: 'rgba(168, 127, 243, 0.75)', accent: '#ff1e7a', text: '#ffffff' },
@@ -329,7 +455,6 @@
             };
         });
 
-        // Cores manuais nas configurações
         document.getElementById('c-bg').oninput = e => html.style.setProperty('--bg-main', e.target.value);
         document.getElementById('c-text').oninput = e => {
             html.style.setProperty('--text-main', e.target.value);
