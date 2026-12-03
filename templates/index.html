@@ -50,7 +50,7 @@
                     O gráfico ao lado demonstra como os juros compostos potencializam seus aportes ao longo do tempo, comparando <strong>CDB, Tesouro Selic, 100% CDI e Poupança</strong> com taxas reais e desconto de IR.
                 </p>
 
-                <form action="/simular" method="POST" class="glass-form">
+                <form action="/simular" method="POST" class="glass-form" id="form-simulador">
                     <input type="hidden" name="moeda" id="moeda-hidden" value="{{ moeda | default('BRL') }}">
                     
                     <div class="form-row">
@@ -75,6 +75,8 @@
                         </div>
                     </div>
 
+                    <p id="form-erro" class="form-error" {% if not erro %}hidden{% endif %}>{{ erro | default('') }}</p>
+
                     <button type="submit" class="btn-calculate">
                         Simular Rendimentos <i class='bx bx-right-arrow-alt'></i>
                     </button>
@@ -97,7 +99,8 @@
                     <canvas id="graficoInvestimentos"
                         data-cdb-label="CDB {{ percentual_cdb | default(115) }}%"
                         data-linha='{{ dados_linha | default([15.4, 13.5, 13.4, 8.9, 0]) | tojson }}'
-                        data-barras='{{ dados_barras | default([19620, 19305, 19280, 18510, 17000]) | tojson }}'>
+                        data-barras='{{ dados_barras | default([19620, 19305, 19280, 18510, 17000]) | tojson }}'
+                        data-barras-fmt='{{ barras_fmt | default([]) | tojson }}'>
                     </canvas>
                 </div>
                 <div class="chart-footnote">
@@ -339,6 +342,7 @@
 
         document.getElementById('moeda-select').onchange = (e) => {
             document.getElementById('moeda-hidden').value = e.target.value;
+            document.getElementById('form-simulador').requestSubmit();
         };
 
         document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -354,6 +358,7 @@
         const cdbLabel = canvasGrafico.getAttribute('data-cdb-label') || 'CDB 115%';
         const dadosLinha = JSON.parse(canvasGrafico.getAttribute('data-linha'));
         const dadosBarras = JSON.parse(canvasGrafico.getAttribute('data-barras'));
+        let barrasFmt = JSON.parse(canvasGrafico.getAttribute('data-barras-fmt') || '[]');
 
         const ctx = canvasGrafico.getContext('2d');
         const chart = new Chart(ctx, {
@@ -391,6 +396,13 @@
                 maintainAspectRatio: false,
                 animation: { duration: 1100, easing: 'easeOutQuart' },
                 plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: (c) => c.dataset.type === 'line'
+                                ? `${c.dataset.label}: ${c.parsed.y.toFixed(2).replace('.', ',')}%`
+                                : `${c.dataset.label}: ${barrasFmt[c.dataIndex] ?? c.parsed.y}`
+                        }
+                    },
                     legend: {
                         position: 'bottom',
                         labels: { color: '#ffffff', font: { family: 'Plus Jakarta Sans', size: 12 }, usePointStyle: true }
@@ -458,6 +470,68 @@
             html.style.setProperty('--accent', e.target.value);
             atualizarCoresGrafico(chart.data.datasets[1].backgroundColor, e.target.value, chart.options.scales.x.ticks.color);
         };
+
+        // ===== Integração com a API Flask (/api/simular) =====
+        const form = document.getElementById('form-simulador');
+        const erroBox = document.getElementById('form-erro');
+        const btnSimular = form.querySelector('.btn-calculate');
+
+        function renderTabela(linhas) {
+            const corpo = document.getElementById('tabela-corpo');
+            corpo.replaceChildren();
+            linhas.forEach(item => {
+                const tr = document.createElement('tr');
+                [['nome', true], ['taxa'], ['investido'], ['lucro', false, 'accent-text'], ['total', true]]
+                    .forEach(([campo, negrito, classe]) => {
+                        const td = document.createElement('td');
+                        if (classe) td.className = classe;
+                        if (negrito) {
+                            const b = document.createElement('strong');
+                            b.textContent = item[campo];
+                            td.appendChild(b);
+                        } else {
+                            td.textContent = item[campo];
+                        }
+                        tr.appendChild(td);
+                    });
+                corpo.appendChild(tr);
+            });
+        }
+
+        function aplicarResultado(d) {
+            document.getElementById('stat-total').textContent = d.resultado_cdb;
+            document.getElementById('stat-lucro').textContent = d.lucro_cdb;
+            renderTabela(d.tabela_resultados);
+
+            barrasFmt = d.barras_fmt;
+            chart.data.labels[0] = d.cdb_label;
+            chart.data.datasets[0].data = d.dados_linha;
+            chart.data.datasets[1].data = d.dados_barras;
+            chart.update();
+        }
+
+        form.addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            erroBox.hidden = true;
+            btnSimular.disabled = true;
+            try {
+                const resp = await fetch('/api/simular', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(Object.fromEntries(new FormData(form)))
+                });
+                const dados = await resp.json();
+                if (!resp.ok) throw new Error(dados.erro || 'Erro ao simular.');
+                aplicarResultado(dados);
+            } catch (err) {
+                erroBox.textContent = err instanceof TypeError
+                    ? 'Não foi possível conectar ao servidor. Ele está rodando?'
+                    : err.message;
+                erroBox.hidden = false;
+            } finally {
+                btnSimular.disabled = false;
+            }
+        });
     </script>
 </body>
 </html>
