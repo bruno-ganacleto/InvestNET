@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>InvestNET — Simule • Planeje • Invista</title>
-    <link rel="stylesheet" href="style.css">
+    <!-- Link oficial do CSS para Flask -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -16,7 +17,8 @@
 
     <header class="navbar fade-in">
         <div class="brand">
-            <img src="logo.png" alt="InvestNET - Simule, Planeje, Invista" class="brand-logo">
+            <!-- Link oficial da Logo para Flask (lembre-se de mover logo.png para a pasta static/) -->
+            <img src="{{ url_for('static', filename='logo.png') }}" alt="InvestNET - Simule, Planeje, Invista" class="brand-logo">
         </div>
 
         <nav class="nav-links">
@@ -27,9 +29,9 @@
 
         <div class="nav-actions">
             <select id="moeda-select" class="pill-select" title="Trocar Moeda">
-                <option value="BRL">🇧🇷 BRL (R$)</option>
-                <option value="USD">🇺🇸 USD ($)</option>
-                <option value="EUR">🇪🇺 EUR (€)</option>
+                <option value="BRL" {% if moeda == 'BRL' %}selected{% endif %}>🇧🇷 BRL (R$)</option>
+                <option value="USD" {% if moeda == 'USD' %}selected{% endif %}>🇺🇸 USD ($)</option>
+                <option value="EUR" {% if moeda == 'EUR' %}selected{% endif %}>🇪🇺 EUR (€)</option>
             </select>
 
             <button type="button" id="btn-abrir-config" class="pill-btn">
@@ -45,31 +47,31 @@
                 <span class="eyebrow">ANÁLISE DE RENDIMENTO REAL</span>
                 <h1>Projeção de Patrimônio e Rentabilidade</h1>
                 <p class="subtitle">
-                    O gráfico ao lado demonstra como os juros compostos potencializam seus aportes ao longo do tempo, comparando <strong>CDB, 100% CDI, Tesouro e Poupança</strong> com taxas reais.
+                    O gráfico ao lado demonstra como os juros compostos potencializam seus aportes ao longo do tempo, comparando <strong>CDB, Tesouro Selic, 100% CDI e Poupança</strong> com taxas reais e desconto de IR.
                 </p>
 
                 <form action="/simular" method="POST" class="glass-form">
-                    <input type="hidden" name="moeda" id="moeda-hidden" value="BRL">
+                    <input type="hidden" name="moeda" id="moeda-hidden" value="{{ moeda | default('BRL') }}">
                     
                     <div class="form-row">
                         <div class="field">
                             <label>Aporte Inicial</label>
-                            <input type="number" name="valor_inicial" id="valor_inicial" value="5000" step="0.01" required>
+                            <input type="number" name="valor_inicial" id="valor_inicial" value="{{ valor_inicial | default(5000) }}" step="0.01" required>
                         </div>
                         <div class="field">
                             <label>Aporte Mensal</label>
-                            <input type="number" name="aporte_mensal" id="aporte_mensal" value="500" step="0.01" required>
+                            <input type="number" name="aporte_mensal" id="aporte_mensal" value="{{ aporte_mensal | default(500) }}" step="0.01" required>
                         </div>
                     </div>
 
                     <div class="form-row">
                         <div class="field">
                             <label>Prazo (Meses)</label>
-                            <input type="number" name="meses" id="meses" value="24" min="1" required>
+                            <input type="number" name="meses" id="meses" value="{{ meses | default(24) }}" min="1" required>
                         </div>
                         <div class="field">
                             <label>Rentabilidade CDB (% CDI)</label>
-                            <input type="number" name="percentual_cdb" id="percentual_cdb" value="115" required>
+                            <input type="number" name="percentual_cdb" id="percentual_cdb" value="{{ percentual_cdb | default(115) }}" required>
                         </div>
                     </div>
 
@@ -81,21 +83,25 @@
                 <div class="quick-stats">
                     <div class="stat">
                         <small>Melhor Retorno (CDB)</small>
-                        <strong id="stat-total">R$ 19.620,40</strong>
+                        <strong id="stat-total">{{ resultado_cdb | default('R$ 19.620,40') }}</strong>
                     </div>
                     <div class="stat">
                         <small>Lucro Líquido</small>
-                        <strong id="stat-lucro" class="accent-text">+ R$ 2.620,40</strong>
+                        <strong id="stat-lucro" class="accent-text">{{ lucro_cdb | default('+ R$ 2.620,40') }}</strong>
                     </div>
                 </div>
             </div>
 
             <div class="chart-stage">
                 <div class="chart-wrapper">
-                    <canvas id="graficoInvestimentos"></canvas>
+                    <canvas id="graficoInvestimentos"
+                        data-cdb-label="CDB {{ percentual_cdb | default(115) }}%"
+                        data-linha='{{ dados_linha | default([15.4, 13.5, 13.4, 8.9, 0]) | tojson }}'
+                        data-barras='{{ dados_barras | default([19620, 19305, 19280, 18510, 17000]) | tojson }}'>
+                    </canvas>
                 </div>
                 <div class="chart-footnote">
-                    <span><i class='bx bx-bar-chart-alt-2'></i> Barras: Valor Total Acumulado</span>
+                    <span><i class='bx bx-bar-chart-alt-2'></i> Barras: Valor Total Líquido</span>
                     <span><i class='bx bx-trending-up'></i> Linha: Rentabilidade Líquida (%)</span>
                 </div>
             </div>
@@ -105,7 +111,7 @@
         <section id="tabela-secao" class="table-section slide-up">
             <div class="section-header">
                 <h2>Detalhamento por Modalidade</h2>
-                <p>Valores projetados considerando taxas reais de mercado</p>
+                <p>Valores líquidos projetados considerando taxas reais e imposto de renda regressivo</p>
             </div>
 
             <div class="table-box">
@@ -115,39 +121,20 @@
                             <th>Investimento</th>
                             <th>Taxa Anual</th>
                             <th>Total Investido</th>
-                            <th>Rendimento</th>
+                            <th>Rendimento Líquido</th>
                             <th>Montante Final</th>
                         </tr>
                     </thead>
                     <tbody id="tabela-corpo">
+                        {% for item in tabela_resultados %}
                         <tr>
-                            <td><strong>CDB (115% CDI)</strong></td>
-                            <td>12,82% a.a.</td>
-                            <td>R$ 17.000,00</td>
-                            <td class="accent-text">+ R$ 2.620,40</td>
-                            <td><strong>R$ 19.620,40</strong></td>
+                            <td><strong>{{ item.nome }}</strong></td>
+                            <td>{{ item.taxa }}</td>
+                            <td>{{ item.investido }}</td>
+                            <td class="accent-text">{{ item.lucro }}</td>
+                            <td><strong>{{ item.total }}</strong></td>
                         </tr>
-                        <tr>
-                            <td><strong>100% CDI</strong></td>
-                            <td>11,15% a.a.</td>
-                            <td>R$ 17.000,00</td>
-                            <td class="accent-text">+ R$ 2.280,15</td>
-                            <td><strong>R$ 19.280,15</strong></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Tesouro Selic</strong></td>
-                            <td>11,25% a.a.</td>
-                            <td>R$ 17.000,00</td>
-                            <td class="accent-text">+ R$ 2.305,90</td>
-                            <td><strong>R$ 19.305,90</strong></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Poupança</strong></td>
-                            <td>6,17% a.a.</td>
-                            <td>R$ 17.000,00</td>
-                            <td>+ R$ 1.120,40</td>
-                            <td><strong>R$ 18.120,40</strong></td>
-                        </tr>
+                        {% endfor %}
                     </tbody>
                 </table>
             </div>
@@ -207,7 +194,7 @@
                     <article class="edu-card">
                         <div class="edu-icon"><i class='bx bx-coin'></i></div>
                         <h3>Poupança (Por que perde?)</h3>
-                        <p>É a aplicação mais tradicional, isenta de IR, mas possui a menor rentabilidade. Quando a Selic está acima de 8,5% ao ano, a poupança rende apenas <strong>0,5% ao mês + TR</strong> (cerca de 6,17% ao ano) e só paga juros no "aniversário" mensal do depósito — se sacar antes, perde o rendimento do mês.</p>
+                        <p>É a aplicação mais tradicional, isenta de IR, mas possui a menor rentabilidade. Quando a Selic está acima de 8,5% ao ano, a poupança rende apenas <strong>0,5% ao mês + TR</strong> e só paga juros no "aniversário" mensal do depósito — se sacar antes, perde o rendimento do mês.</p>
                         <div class="edu-tag">Rendimento mensal • Isento de IR</div>
                     </article>
 
@@ -363,16 +350,21 @@
             });
         });
 
-        const ctx = document.getElementById('graficoInvestimentos').getContext('2d');
+        const canvasGrafico = document.getElementById('graficoInvestimentos');
+        const cdbLabel = canvasGrafico.getAttribute('data-cdb-label') || 'CDB 115%';
+        const dadosLinha = JSON.parse(canvasGrafico.getAttribute('data-linha'));
+        const dadosBarras = JSON.parse(canvasGrafico.getAttribute('data-barras'));
+
+        const ctx = canvasGrafico.getContext('2d');
         const chart = new Chart(ctx, {
             type: 'bar',
             data: {
-                labels: ['CDB 115%', 'Tesouro Selic', '100% CDI', 'Poupança', 'Sem Investir'],
+                labels: [cdbLabel, 'Tesouro Selic', '100% CDI', 'Poupança', 'Sem Investir'],
                 datasets: [
                     {
                         type: 'line',
-                        label: 'Rentabilidade (%)',
-                        data: [89, 78, 75, 42, 0],
+                        label: 'Rentabilidade Líquida (%)',
+                        data: dadosLinha,
                         borderColor: '#ff1e7a',
                         backgroundColor: '#ff1e7a',
                         borderWidth: 2.5,
@@ -383,8 +375,8 @@
                     },
                     {
                         type: 'bar',
-                        label: 'Montante Acumulado',
-                        data: [19620, 19305, 19280, 18120, 17000],
+                        label: 'Montante Final',
+                        data: dadosBarras,
                         backgroundColor: 'rgba(168, 127, 243, 0.75)',
                         borderColor: '#ffffff',
                         borderWidth: 1.5,
@@ -419,7 +411,6 @@
                     y1: {
                         position: 'right',
                         min: 0,
-                        max: 100,
                         grid: { display: false },
                         ticks: { color: '#ff85b3', callback: v => v + '%' },
                         border: { color: 'rgba(255,255,255,0.4)' }
