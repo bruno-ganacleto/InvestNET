@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="roxo">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InvestPro — Simulador de Rendimentos</title>
+    <link rel="stylesheet" href="./style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <!-- Biblioteca de Gráficos Profissionais -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <!-- FORMAS GEOMÉTRICAS DECORATIVAS NO FUNDO (Igual à referência) -->
+    <div class="bg-shape shape-1"></div>
+    <div class="bg-shape shape-2"></div>
+
+    <!-- BARRA SUPERIOR MINIMALISTA -->
+    <header class="navbar fade-in">
+        <div class="brand">
+            <span class="brand-square"></span>
+            <span class="brand-dot"></span>
+            <span class="brand-name">Invest<strong>Pro</strong></span>
+        </div>
+
+        <nav class="nav-links">
+            <a href="#hero-simulador">Simulador</a>
+            <a href="#tabela-secao">Tabela Detalhada</a>
+        </nav>
+
+        <div class="nav-actions">
+            <select id="moeda-select" class="pill-select" title="Trocar Moeda">
+                <option value="BRL">🇧🇷 BRL (R$)</option>
+                <option value="USD">🇺🇸 USD ($)</option>
+                <option value="EUR">🇪🇺 EUR (€)</option>
+            </select>
+
+            <button id="btn-abrir-config" class="pill-btn">
+                <i class='bx bx-palette'></i> Temas & Cores
+            </button>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- SEÇÃO PRINCIPAL NO ESTILO DA REFERÊNCIA (Texto Editorial à Esquerda + Gráfico Rico à Direita) -->
+        <section id="hero-simulador" class="editorial-grid slide-up">
+            <!-- COLUNA ESQUERDA: Título Forte + Explicação + Inputs Compactos -->
+            <div class="editorial-info">
+                <span class="eyebrow">ANÁLISE DE RENDIMENTO REAL</span>
+                <h1>Projeção de Patrimônio e Rentabilidade</h1>
+                <p class="subtitle">
+                    O gráfico ao lado demonstra como os juros compostos potencializam seus aportes ao longo do tempo, comparando <strong>CDB, 100% CDI, Tesouro e Poupança</strong> com taxas reais.
+                </p>
+
+                <!-- FORMULÁRIO INTEGRADO AO PYTHON -->
+                <form action="/simular" method="POST" class="glass-form">
+                    <input type="hidden" name="moeda" id="moeda-hidden" value="BRL">
+
+                    <div class="form-row">
+                        <div class="field">
+                            <label>Aporte Inicial</label>
+                            <input type="number" name="valor_inicial" id="valor_inicial" value="5000" step="0.01" required>
+                        </div>
+                        <div class="field">
+                            <label>Aporte Mensal</label>
+                            <input type="number" name="aporte_mensal" id="aporte_mensal" value="500" step="0.01" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="field">
+                            <label>Prazo (Meses)</label>
+                            <input type="number" name="meses" id="meses" value="24" min="1" required>
+                        </div>
+                        <div class="field">
+                            <label>Rentabilidade CDB (% CDI)</label>
+                            <input type="number" name="percentual_cdb" id="percentual_cdb" value="115" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-calculate">
+                        Simular Rendimentos <i class='bx bx-right-arrow-alt'></i>
+                    </button>
+                </form>
+
+                <!-- RESUMO RÁPIDO -->
+                <div class="quick-stats">
+                    <div class="stat">
+                        <small>Melhor Retorno (CDB)</small>
+                        <strong>{{ resultado_cdb | default('R$ 19.620,40') }}</strong>
+                    </div>
+                    <div class="stat">
+                        <small>Lucro Líquido</small>
+                        <strong class="accent-text">{{ lucro_cdb | default('+ R$ 2.620,40') }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUNA DIREITA: GRÁFICO COMBINADO (BARRAS + LINHA) -->
+            <div class="chart-stage">
+                <div class="chart-wrapper">
+                    <canvas id="graficoInvestimentos"></canvas>
+                </div>
+                <div class="chart-footnote">
+                    <span><i class='bx bx-bar-chart-alt-2'></i> Barras: Valor Total Acumulado</span>
+                    <span><i class='bx bx-trending-up'></i> Linha: Rentabilidade Líquida (%)</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- TABELA COMPARATIVA LIMPA -->
+        <section id="tabela-secao" class="table-section slide-up">
+            <div class="section-header">
+                <h2>Detalhamento por Modalidade</h2>
+                <p>Valores projetados considerando taxas reais de mercado (CDI 11,15% a.a. | Poupança 6,17% a.a.)</p>
+            </div>
+
+            <div class="table-box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Investimento</th>
+                            <th>Taxa Anual</th>
+                            <th>Total Investido</th>
+                            <th>Rendimento</th>
+                            <th>Montante Final</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if tabela_resultados %}
+                            {% for item in tabela_resultados %}
+                            <tr>
+                                <td><strong>{{ item.nome }}</strong></td>
+                                <td>{{ item.taxa }}</td>
+                                <td>{{ item.investido }}</td>
+                                <td class="accent-text">{{ item.lucro }}</td>
+                                <td><strong>{{ item.total }}</strong></td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td><strong>CDB ({{ percentual_cdb | default('115') }}% CDI)</strong></td>
+                                <td>12,82% a.a.</td>
+                                <td>R$ 17.000,00</td>
+                                <td class="accent-text">+ R$ 2.620,40</td>
+                                <td><strong>R$ 19.620,40</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>100% CDI</strong></td>
+                                <td>11,15% a.a.</td>
+                                <td>R$ 17.000,00</td>
+                                <td class="accent-text">+ R$ 2.280,15</td>
+                                <td><strong>R$ 19.280,15</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Tesouro Selic</strong></td>
+                                <td>11,25% a.a.</td>
+                                <td>R$ 17.000,00</td>
+                                <td class="accent-text">+ R$ 2.305,90</td>
+                                <td><strong>R$ 19.305,90</strong></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Poupança</strong></td>
+                                <td>6,17% a.a.</td>
+                                <td>R$ 17.000,00</td>
+                                <td>+ R$ 1.120,40</td>
+                                <td><strong>R$ 18.120,40</strong></td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- DRAWER DE CONFIGURAÇÃO DE TEMAS E CORES -->
+    <aside id="drawer-config" class="config-drawer">
+        <div class="drawer-top">
+            <h3>Aparência & Cores</h3>
+            <button id="btn-fechar-config">&times;</button>
+        </div>
+
+        <p class="drawer-label">Temas Prontos</p>
+        <div class="theme-list">
+            <button class="theme-option" data-theme-set="escuro">🌑 Escuro (Preto & Cinza)</button>
+            <button class="theme-option" data-theme-set="roxo">🟣 Roxo & Preto (Editorial)</button>
+            <button class="theme-option" data-theme-set="terroso">🟠 Laranja & Marrom</button>
+            <button class="theme-option" data-theme-set="claro">☀️ Modo Claro</button>
+        </div>
+
+        <hr>
+
+        <p class="drawer-label">Personalizar Tudo</p>
+        <div class="color-row">
+            <span>Fundo da Página</span>
+            <input type="color" id="c-bg" value="#241536">
+        </div>
+        <div class="color-row">
+            <span>Cor das Barras do Gráfico</span>
+            <input type="color" id="c-bar" value="#a87ff3">
+        </div>
+        <div class="color-row">
+            <span>Cor da Linha / Destaque</span>
+            <input type="color" id="c-accent" value="#ff1e7a">
+        </div>
+        <div class="color-row">
+            <span>Cor dos Textos</span>
+            <input type="color" id="c-text" value="#ffffff">
+        </div>
+    </aside>
+
+    <script>
+        const html = document.documentElement;
+        const drawer = document.getElementById('drawer-config');
+
+        document.getElementById('btn-abrir-config').onclick = () => drawer.classList.add('open');
+        document.getElementById('btn-fechar-config').onclick = () => drawer.classList.remove('open');
+
+        // Sincroniza moeda com o formulário Python
+        document.getElementById('moeda-select').onchange = (e) => {
+            document.getElementById('moeda-hidden').value = e.target.value;
+        };
+
+        // Configuração do Gráfico Combinado (Barras + Linha igual à imagem)
+        const ctx = document.getElementById('graficoInvestimentos').getContext('2d');
+        const chart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['CDB 115%', 'Tesouro Selic', '100% CDI', 'Poupança', 'Sem Investir'],
+                datasets: [
+                    {
+                        type: 'line',
+                        label: 'Rentabilidade (%)',
+                        data: (() => {
+                            try {
+                                return JSON.parse('{{ dados_linha | default([89, 78, 75, 42, 0]) | tojson | safe }}');
+                            } catch (error) {
+                                return [89, 78, 75, 42, 0];
+                            }
+                        })(),
+                        borderColor: '#ff1e7a',
+                        backgroundColor: '#ff1e7a',
+                        borderWidth: 2.5,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        yAxisID: 'y1',
+                        tension: 0.1
+                    },
+                    {
+                        type: 'bar',
+                        label: 'Montante Acumulado',
+                        data: (() => {
+                            try {
+                                return JSON.parse('{{ dados_barras | default([19620, 19305, 19280, 18120, 17000]) | tojson | safe }}');
+                            } catch (error) {
+                                return [19620, 19305, 19280, 18120, 17000];
+                            }
+                        })(),
+                        backgroundColor: 'rgba(168, 127, 243, 0.75)',
+                        borderColor: '#ffffff',
+                        borderWidth: 1.5,
+                        borderRadius: 4,
+                        barPercentage: 0.55,
+                        yAxisID: 'y'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 1100, easing: 'easeOutQuart' },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: '#ffffff', font: { family: 'Plus Jakarta Sans', size: 12 }, usePointStyle: true }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#e2d9f3', font: { size: 11 } },
+                        border: { color: 'rgba(255,255,255,0.4)' }
+                    },
+                    y: {
+                        position: 'left',
+                        grid: { color: 'rgba(255,255,255,0.08)' },
+                        ticks: { color: '#e2d9f3' },
+                        border: { color: 'rgba(255,255,255,0.4)' }
+                    },
+                    y1: {
+                        position: 'right',
+                        min: 0,
+                        max: 100,
+                        grid: { display: false },
+                        ticks: { color: '#ff85b3', callback: v => v + '%' },
+                        border: { color: 'rgba(255,255,255,0.4)' }
+                    }
+                }
+            }
+        });
+
+        // Função para atualizar cores do gráfico junto com o tema
+        function atualizarCoresGrafico(barColor, accentColor, textColor) {
+            chart.data.datasets[1].backgroundColor = barColor;
+            chart.data.datasets[0].borderColor = accentColor;
+            chart.data.datasets[0].backgroundColor = accentColor;
+            chart.options.plugins.legend.labels.color = textColor;
+            chart.options.scales.x.ticks.color = textColor;
+            chart.options.scales.y.ticks.color = textColor;
+            chart.update();
+        }
+
+        // Troca de Temas
+        const paletas = {
+            escuro:  { bar: 'rgba(161, 161, 170, 0.7)', accent: '#10b981', text: '#ffffff' },
+            roxo:    { bar: 'rgba(168, 127, 243, 0.75)', accent: '#ff1e7a', text: '#ffffff' },
+            terroso: { bar: 'rgba(251, 146, 60, 0.75)', accent: '#f97316', text: '#ffffff' },
+            claro:   { bar: 'rgba(99, 102, 241, 0.75)', accent: '#e11d48', text: '#18181b' }
+        };
+
+        document.querySelectorAll('.theme-option').forEach(btn => {
+            btn.onclick = () => {
+                const tema = btn.dataset.themeSet;
+                html.removeAttribute('style');
+                html.setAttribute('data-theme', tema);
+                const p = paletas[tema];
+                atualizarCoresGrafico(p.bar, p.accent, p.text);
+            };
+        });
+
+        // Cores manuais nas configurações
+        document.getElementById('c-bg').oninput = e => html.style.setProperty('--bg-main', e.target.value);
+        document.getElementById('c-text').oninput = e => {
+            html.style.setProperty('--text-main', e.target.value);
+            atualizarCoresGrafico(chart.data.datasets[1].backgroundColor, chart.data.datasets[0].borderColor, e.target.value);
+        };
+        document.getElementById('c-bar').oninput = e => {
+            atualizarCoresGrafico(e.target.value, chart.data.datasets[0].borderColor, chart.options.scales.x.ticks.color);
+        };
+        document.getElementById('c-accent').oninput = e => {
+            html.style.setProperty('--accent', e.target.value);
+            atualizarCoresGrafico(chart.data.datasets[1].backgroundColor, e.target.value, chart.options.scales.x.ticks.color);
+        };
+    </script>
+</body>
+</html>
